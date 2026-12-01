@@ -96,7 +96,7 @@ window.addEventListener('hashchange', route);
 
 async function route() {
   const page = (location.hash || '#home').slice(1).split('?')[0];
-  const pages = { home, mycases, visit, history: historyPage, assign, review, report, admin, cgadmin };
+  const pages = { home, mycases, visit, history: historyPage, assign, review, report, admin, cgadmin, addcase };
   try { await (pages[page] || home)(); }
   catch (e) { $app.innerHTML = `<div class="card">เกิดข้อผิดพลาด: ${esc(e.message)}</div>`; }
   window.scrollTo(0, 0);
@@ -130,7 +130,7 @@ function home() {
   const btn = (page, icon, label, cls) => `<button class="${cls}" onclick="go('${page}')"><span>${icon}</span>${label}</button>`;
   let menu = '';
   if (has('CG')) menu += btn('visit', '📝', 'บันทึกการเยี่ยม', 'c3') + btn('mycases', '👵', 'เคสของฉัน', 'c2') + btn('history', '🕘', 'ประวัติที่ส่ง', 'c5');
-  if (has('CM')) menu += btn('assign', '📋', 'มอบหมายเคส', 'c2') + btn('review', '✅', 'รอตรวจ', 'c4') + (ME.isAdmin ? '' : btn('cgadmin', '👥', 'จัดการ CG', 'c5'));
+  if (has('CM')) menu += btn('addcase', '➕', 'เพิ่มเคสผู้ป่วย', 'c3') + btn('assign', '📋', 'มอบหมายเคส', 'c2') + btn('review', '✅', 'รอตรวจ', 'c4') + (ME.isAdmin ? '' : btn('cgadmin', '👥', 'จัดการ CG', 'c5'));
   if (has('CM', 'SUM')) menu += btn('report', '📊', 'รายงานประจำเดือน', 'c1');
   if (ME.isAdmin) menu += btn('admin', '⚙️', 'จัดการผู้ใช้', 'c5');
   $app.innerHTML = html + `<div class="menu">${menu}</div>`;
@@ -143,7 +143,7 @@ async function mycases() {
   $app.innerHTML = list.length ? list.map(p => `
     <div class="card item">
       <h3>${esc(p.caseId)} · ${esc(p.fullName)}</h3>
-      <div class="muted">📍 ${esc(p.address || '-')}<br>ADL: ${esc(p.adl || '-')}${p.note ? '<br>หมายเหตุ: ' + esc(p.note) : ''}</div>
+      <div class="muted">${p.age ? 'อายุ ' + esc(p.age) + ' ปี · ' : ''}📍 ${esc(p.address || '-')}<br>ADL: ${esc(p.adl || '-')}${p.rate ? ' · ' + esc(p.rate) + ' บาท/ครั้ง' : ''}${p.note ? '<br>หมายเหตุ: ' + esc(p.note) : ''}</div>
       <button class="btn" onclick="go('visit?${encodeURIComponent(p.caseId)}')">📝 บันทึกการเยี่ยมเคสนี้</button>
     </div>`).join('') : '<div class="card muted">ยังไม่มีเคสที่ได้รับมอบหมาย</div>';
 }
@@ -287,14 +287,24 @@ async function assign() {
   const opts = sel => '<option value="">— ยังไม่มอบหมาย —</option>' +
     cgs.map(c => `<option value="${esc(c.userId)}" ${c.userId === sel ? 'selected' : ''}>${esc(c.fullName)}</option>`).join('');
   const unassigned = pts.filter(p => !p.cgUserId).length;
+  const count = id => pts.filter(p => p.cgUserId === id).length;
+
+  const cgCard = cgs.length ? `
+    <div class="card">
+      <b>👥 CG ทั้งหมด ${cgs.length} คน</b>
+      ${cgs.map(c => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f1f5f9">
+        <span>${esc(c.fullName)}</span><span class="tag">${count(c.userId)} เคส</span></div>`).join('')}
+    </div>` : `<div class="card">⚠️ ยังไม่มี CG ในระบบ<br><span class="muted">ให้ CG แอดบอทแล้วพิมพ์ชื่อ จากนั้นไปที่เมนู "จัดการ CG" เพื่อติ๊กสิทธิ์</span></div>`;
 
   $app.innerHTML = `
-    <div class="card muted">ผู้ป่วยทั้งหมด ${pts.length} ราย · ยังไม่มอบหมาย <b style="color:var(--r)">${unassigned}</b> ราย · CG ${cgs.length} คน</div>
-    <input class="search" placeholder="🔍 ค้นหาชื่อ / รหัสเคส / CG" oninput="filterCards(this.value)">
+    <div class="card muted">ผู้ป่วยทั้งหมด ${pts.length} ราย · ยังไม่มอบหมาย <b style="color:var(--r)">${unassigned}</b> ราย</div>
+    ${cgCard}
+    <button class="btn" style="margin:0 0 12px" onclick="go('addcase')">➕ เพิ่มเคสผู้ป่วยใหม่</button>
+    ${pts.length ? `<input class="search" placeholder="🔍 ค้นหาชื่อ / รหัสเคส / CG" oninput="filterCards(this.value)">` : '<div class="card muted">ยังไม่มีเคสผู้ป่วย กดปุ่มด้านบนเพื่อเพิ่ม</div>'}
     ${pts.map(p => `
     <div class="card item" data-q="${esc((p.caseId + ' ' + p.fullName + ' ' + (p.cgName || '')).toLowerCase())}">
       <h3>${esc(p.caseId)} · ${esc(p.fullName)}</h3>
-      <div class="muted">📍 ${esc(p.address || '-')} · ADL ${esc(p.adl || '-')}</div>
+      <div class="muted">${p.age ? 'อายุ ' + esc(p.age) + ' ปี · ' : ''}${p.rate ? esc(p.rate) + ' บาท/ครั้ง · ' : ''}ADL ${esc(p.adl || '-')}<br>📍 ${esc(p.address || '-')}</div>
       <label>CG ผู้ดูแล</label>
       <select onchange="doAssign('${esc(p.caseId)}', this)">${opts(p.cgUserId)}</select>
     </div>`).join('')}`;
@@ -306,11 +316,71 @@ function filterCards(q) {
 }
 
 async function doAssign(caseId, sel) {
-  if (!sel.value) return toast('การยกเลิกมอบหมาย ให้แก้ในชีต Patients');
+  if (!sel.value && !confirm('ยกเลิกการมอบหมายเคส ' + caseId + ' ?')) return assign();
   try {
     const r = await api('patients.assign', { caseId, cgUserId: sel.value });
-    toast(`มอบหมาย ${caseId} ให้ ${r.cgName} แล้ว และแจ้ง CG ทางไลน์แล้ว`, 3000);
+    toast(r.cgName ? `มอบหมาย ${caseId} ให้ ${r.cgName} แล้ว และแจ้ง CG ทางไลน์แล้ว` : `ยกเลิกการมอบหมาย ${caseId} แล้ว`, 3000);
+    assign();
   } catch (e) { toast('ไม่สำเร็จ: ' + e.message, 4000); }
+}
+
+/* ===================== CM: เพิ่มเคสผู้ป่วย ===================== */
+async function addcase() {
+  setTitle('เพิ่มเคสผู้ป่วย', true);
+  const [cfg, cgs] = [await api('config.get'), await api('users.cgList')];
+  const rates = cfg.rateOptions.length ? cfg.rateOptions : [60, 70, 80];
+  $app.innerHTML = `
+  <div class="card">
+    <label>คำนำหน้า</label>
+    <select id="prefix"><option value="นาง">นาง</option><option value="นาย">นาย</option><option value="นางสาว">นางสาว</option><option value="">ไม่ระบุ</option></select>
+    <div class="row">
+      <div><label>ชื่อ *</label><input id="firstName" placeholder="เช่น สมศรี"></div>
+      <div><label>นามสกุล *</label><input id="lastName" placeholder="เช่น ใจดี"></div>
+    </div>
+    <label>อายุ (ปี) *</label>
+    <input id="age" type="number" inputmode="numeric" placeholder="เช่น 78">
+
+    <label>ราคาต่อครั้ง (บาท) *</label>
+    <div class="checks" id="rates">
+      ${rates.map((r, i) => `<label><input type="radio" name="rate" value="${r}" ${i === 0 ? 'checked' : ''}> ${r} บาท</label>`).join('')}
+      <label><input type="radio" name="rate" value="other"> อื่นๆ <input id="rateOther" type="number" inputmode="numeric" placeholder="ระบุ" style="width:110px;padding:6px;margin-left:6px"></label>
+    </div>
+
+    <label>ที่อยู่</label>
+    <input id="address" placeholder="บ้านเลขที่ หมู่ ตำบล">
+    <label>คะแนน ADL</label>
+    <input id="adl" type="number" inputmode="numeric" placeholder="0–20">
+
+    <label>มอบหมายให้ CG (เลือกทีหลังได้)</label>
+    <select id="cgUserId"><option value="">— ยังไม่มอบหมาย —</option>${cgs.map(c => `<option value="${esc(c.userId)}">${esc(c.fullName)}</option>`).join('')}</select>
+
+    <button class="btn" id="saveCase" onclick="saveCase()">💾 บันทึกเคส</button>
+  </div>`;
+  document.getElementById('rateOther').addEventListener('focus', () => { document.querySelector('input[name=rate][value=other]').checked = true; });
+}
+
+async function saveCase() {
+  const v = id => document.getElementById(id).value.trim();
+  let rate = (document.querySelector('input[name=rate]:checked') || {}).value;
+  if (rate === 'other') rate = v('rateOther');
+  if (!v('firstName') || !v('lastName')) return toast('กรุณากรอกชื่อและนามสกุล');
+  if (!v('age')) return toast('กรุณากรอกอายุ');
+  if (!(Number(rate) > 0)) return toast('กรุณาเลือกราคาต่อครั้ง');
+  document.getElementById('saveCase').disabled = true;
+  try {
+    const r = await api('patients.add', {
+      prefix: v('prefix'), firstName: v('firstName'), lastName: v('lastName'), age: v('age'),
+      rate: Number(rate), address: v('address'), adl: v('adl'), cgUserId: v('cgUserId'),
+    });
+    $app.innerHTML = `
+      <div class="card">✅ เพิ่มเคส <b>${esc(r.caseId)}</b> · ${esc(r.fullName)} แล้ว
+      ${r.cgName ? '<br>มอบหมายให้ ' + esc(r.cgName) + ' และแจ้งทางไลน์แล้ว' : '<br><span class="muted">ยังไม่ได้มอบหมาย CG</span>'}</div>
+      <button class="btn" onclick="addcase()">➕ เพิ่มเคสถัดไป</button>
+      <button class="btn sec" onclick="go('assign')">ไปหน้ามอบหมายเคส</button>`;
+  } catch (e) {
+    toast('ไม่สำเร็จ: ' + e.message, 4000);
+    document.getElementById('saveCase').disabled = false;
+  }
 }
 
 /* ===================== CM: รอตรวจ ===================== */
