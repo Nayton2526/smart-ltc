@@ -96,7 +96,7 @@ window.addEventListener('hashchange', route);
 
 async function route() {
   const page = (location.hash || '#home').slice(1).split('?')[0];
-  const pages = { home, mycases, visit, history, assign, review, report, admin };
+  const pages = { home, mycases, visit, history: historyPage, assign, review, report, admin };
   try { await (pages[page] || home)(); }
   catch (e) { $app.innerHTML = `<div class="card">เกิดข้อผิดพลาด: ${esc(e.message)}</div>`; }
   window.scrollTo(0, 0);
@@ -270,7 +270,7 @@ async function postToGroup(text) {
 }
 
 /* ===================== CG: ประวัติ ===================== */
-async function history() {
+async function historyPage() { // ห้ามตั้งชื่อว่า history เพราะจะทับ window.history
   setTitle('ประวัติที่ส่ง', true);
   const list = await api('visit.mine');
   $app.innerHTML = list.length ? list.map(v => `
