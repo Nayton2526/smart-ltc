@@ -51,7 +51,7 @@
 <script>
 /* ===================== ตั้งค่า (แก้ 2 บรรทัดนี้) ===================== */
 const LIFF_ID = '2012890602-1ujw3a2o';
-const GAS_URL = 'https://script.google.com/macros/s/AKfycbzgY_Sj1HGx3ekgnkC6iJF979ARqSB1nQ4qzlSyZWrUUpzn2KZvL344pBVaos1nMPT0hw/exec';         // https://script.google.com/macros/s/xxxx/exec
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbzgY_Sj1HGx3ekgnkC6iJF979ARqSB1nQ4qzlSyZWrUUpzn2KZvL344pBVaos1nMPT0hw/exec';
 /* ==================================================================== */
 
 const ACTIVITIES = ['วัดความดัน/ชีพจร', 'ทำความสะอาดร่างกาย', 'ช่วยป้อนอาหาร', 'ทำกายภาพบำบัด',
@@ -96,7 +96,7 @@ window.addEventListener('hashchange', route);
 
 async function route() {
   const page = (location.hash || '#home').slice(1).split('?')[0];
-  const pages = { home, mycases, visit, history: historyPage, assign, review, report, admin };
+  const pages = { home, mycases, visit, history: historyPage, assign, review, report, admin, cgadmin };
   try { await (pages[page] || home)(); }
   catch (e) { $app.innerHTML = `<div class="card">เกิดข้อผิดพลาด: ${esc(e.message)}</div>`; }
   window.scrollTo(0, 0);
@@ -130,7 +130,7 @@ function home() {
   const btn = (page, icon, label, cls) => `<button class="${cls}" onclick="go('${page}')"><span>${icon}</span>${label}</button>`;
   let menu = '';
   if (has('CG')) menu += btn('visit', '📝', 'บันทึกการเยี่ยม', 'c3') + btn('mycases', '👵', 'เคสของฉัน', 'c2') + btn('history', '🕘', 'ประวัติที่ส่ง', 'c5');
-  if (has('CM')) menu += btn('assign', '📋', 'มอบหมายเคส', 'c2') + btn('review', '✅', 'รอตรวจ', 'c4');
+  if (has('CM')) menu += btn('assign', '📋', 'มอบหมายเคส', 'c2') + btn('review', '✅', 'รอตรวจ', 'c4') + (ME.isAdmin ? '' : btn('cgadmin', '👥', 'จัดการ CG', 'c5'));
   if (has('CM', 'SUM')) menu += btn('report', '📊', 'รายงานประจำเดือน', 'c1');
   if (ME.isAdmin) menu += btn('admin', '⚙️', 'จัดการผู้ใช้', 'c5');
   $app.innerHTML = html + `<div class="menu">${menu}</div>`;
@@ -405,6 +405,38 @@ async function saveRoles(userId, btn) {
     const st = btn.parentElement.querySelector('.st');
     st.className = 'st ' + r.status; st.textContent = STATUS_TH[r.status] || 'รออนุมัติ';
     toast('บันทึกแล้ว');
+  } catch (e) { toast('ไม่สำเร็จ: ' + e.message, 4000); }
+}
+/* ===================== CM: จัดการ CG ===================== */
+async function cgadmin() {
+  setTitle('จัดการ CG', true);
+  const users = await api('users.cgManageList');
+  const pending = users.filter(u => u.status === 'PENDING').length;
+  $app.innerHTML = `
+    <div class="card muted">รออนุมัติ <b style="color:var(--r)">${pending}</b> คน · CG ทั้งหมด ${users.filter(u => u.roles.includes('CG') && u.status === 'ACTIVE').length} คน<br>
+    ติ๊ก "CG" แล้วกดบันทึก (สิทธิ์ CM / ผู้สรุปผล ให้แอดมินเป็นคนกำหนด)</div>
+    <input class="search" placeholder="🔍 ค้นหาชื่อ" oninput="filterCards(this.value)">
+    ${users.length ? users.sort((a, b) => (a.status === 'PENDING' ? -1 : 1) - (b.status === 'PENDING' ? -1 : 1)).map(u => `
+    <div class="card item" data-q="${esc(((u.fullName || '') + ' ' + (u.displayName || '')).toLowerCase())}">
+      <h3>${esc(u.fullName)} <span class="st ${u.status}">${STATUS_TH[u.status] || 'รออนุมัติ'}</span></h3>
+      <div class="muted">ชื่อไลน์: ${esc(u.displayName)}</div>
+      <div class="checks" id="c_${esc(u.userId)}">
+        <label><input type="checkbox" value="CG" ${u.roles.includes('CG') ? 'checked' : ''}> CG (ผู้ดูแล)</label>
+        <label><input type="checkbox" value="DISABLED" ${u.status === 'DISABLED' ? 'checked' : ''}> 🚫 ปิดใช้งาน</label>
+      </div>
+      <button class="btn blue" onclick="saveCG('${esc(u.userId)}', this)">บันทึก</button>
+    </div>`).join('') : '<div class="card muted">ยังไม่มีผู้ลงทะเบียน</div>'}`;
+}
+
+async function saveCG(userId, btn) {
+  const box = document.getElementById('c_' + userId);
+  const isCG = box.querySelector('input[value="CG"]').checked;
+  const disabled = box.querySelector('input[value="DISABLED"]').checked;
+  try {
+    const r = await api('users.setCG', { userId, isCG, disabled });
+    const st = btn.parentElement.querySelector('.st');
+    st.className = 'st ' + r.status; st.textContent = STATUS_TH[r.status] || 'รออนุมัติ';
+    toast(r.status === 'ACTIVE' ? 'บันทึกแล้ว และแจ้งผู้ใช้ทางไลน์แล้ว' : 'บันทึกแล้ว');
   } catch (e) { toast('ไม่สำเร็จ: ' + e.message, 4000); }
 }
 </script>
