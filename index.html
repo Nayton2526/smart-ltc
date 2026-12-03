@@ -12,7 +12,7 @@
   header { background:var(--b); color:#fff; padding:14px 16px; display:flex; align-items:center; gap:10px; position:sticky; top:0; z-index:5; }
   header button { background:none; border:0; color:#fff; font-size:22px; padding:0 6px 0 0; }
   header h1 { font-size:18px; margin:0; flex:1; }
-  main { padding:14px; max-width:640px; margin:0 auto; }
+  main { padding:14px; max-width:680px; margin:0 auto; }
   .card { background:#fff; border-radius:14px; padding:14px; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
   .hello { font-size:15px; color:var(--m); }
   .hello b { color:var(--t); font-size:18px; }
@@ -20,7 +20,7 @@
   .menu { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .menu button { border:0; border-radius:14px; padding:18px 10px; color:#fff; font-size:15px; font-weight:600; text-align:center; line-height:1.4; }
   .menu button span { display:block; font-size:28px; }
-  .c1 { background:var(--b); } .c2 { background:var(--g); } .c3 { background:var(--o); } .c4 { background:var(--p); } .c5 { background:#0891b2; }
+  .c1 { background:var(--b); } .c2 { background:var(--g); } .c3 { background:var(--o); } .c4 { background:var(--p); } .c5 { background:#0891b2; } .c6 { background:#475569; }
   label { display:block; font-size:14px; color:var(--m); margin:12px 0 4px; }
   input, select, textarea { width:100%; padding:11px; font-size:16px; border:1px solid #d1d5db; border-radius:10px; background:#fff; font-family:inherit; }
   textarea { min-height:70px; }
@@ -28,24 +28,30 @@
   .checks label { display:flex; align-items:center; gap:8px; color:var(--t); margin:6px 0; font-size:15px; }
   .checks input { width:20px; height:20px; }
   .btn { width:100%; border:0; border-radius:12px; padding:14px; font-size:16px; font-weight:600; color:#fff; background:var(--g); margin-top:14px; }
-  .btn.sec { background:#e5e7eb; color:var(--t); } .btn.red { background:var(--r); } .btn.blue { background:var(--b); }
+  .btn.sec { background:#e5e7eb; color:var(--t); } .btn.red { background:var(--r); } .btn.blue { background:var(--b); } .btn.sm { padding:9px; font-size:14px; margin-top:8px; }
   .btn:disabled { opacity:.5; }
   .thumbs { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
   .thumbs img { width:84px; height:84px; object-fit:cover; border-radius:8px; border:1px solid #e5e7eb; }
   .muted { color:var(--m); font-size:14px; }
   .item h3 { margin:0 0 4px; font-size:16px; }
-  .st { font-size:12px; padding:2px 8px; border-radius:99px; font-weight:600; }
-  .st.PENDING { background:#fef3c7; color:#92400e; } .st.APPROVED { background:#dcfce7; color:#166534; } .st.RETURNED { background:#fee2e2; color:#991b1b; }
-  .st.ACTIVE { background:#dcfce7; color:#166534; } .st.DISABLED { background:#fee2e2; color:#991b1b; }
+  .st { font-size:12px; padding:2px 8px; border-radius:99px; font-weight:600; white-space:nowrap; }
+  .st.PENDING, .st.SUBMITTED { background:#fef3c7; color:#92400e; } .st.APPROVED, .st.ACKNOWLEDGED { background:#dcfce7; color:#166534; } .st.RETURNED { background:#fee2e2; color:#991b1b; }
+  .st.ACTIVE { background:#dcfce7; color:#166534; } .st.DISABLED, .st.DECEASED { background:#e5e7eb; color:#374151; } .st.MOVED { background:#fef3c7; color:#92400e; }
+  .tabs { display:flex; gap:6px; overflow-x:auto; margin-bottom:10px; }
+  .tabs button { flex:none; border:1px solid #d1d5db; background:#fff; border-radius:99px; padding:7px 14px; font-size:14px; }
+  .tabs button.on { background:var(--b); color:#fff; border-color:var(--b); }
+  .ok-row { border-left:4px solid var(--g); } .bad-row { border-left:4px solid var(--r); opacity:.75; }
+  .mini { font-size:13px; padding:8px 10px; margin-bottom:6px; }
   #toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#111827; color:#fff; padding:10px 16px; border-radius:10px; font-size:14px; display:none; z-index:20; max-width:90%; }
-  #loading { position:fixed; inset:0; background:rgba(255,255,255,.7); display:none; align-items:center; justify-content:center; z-index:15; font-size:15px; }
+  #loading { position:fixed; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,var(--g),var(--b)); display:none; z-index:15; animation:ld 1s infinite linear; }
+  @keyframes ld { 0% { opacity:.4 } 50% { opacity:1 } 100% { opacity:.4 } }
   .search { margin-bottom:10px; }
 </style>
 </head>
 <body>
 <header><button id="back" onclick="go('home')" style="display:none">‹</button><h1 id="title">Smart LTC</h1></header>
 <main id="app"><div class="card muted">กำลังโหลด...</div></main>
-<div id="loading">กำลังดำเนินการ...</div>
+<div id="loading"></div>
 <div id="toast"></div>
 
 <script>
@@ -57,80 +63,106 @@ const GAS_URL = 'https://script.google.com/macros/s/AKfycbzgY_Sj1HGx3ekgnkC6iJF9
 const ACTIVITIES = ['วัดความดัน/ชีพจร', 'ทำความสะอาดร่างกาย', 'ช่วยป้อนอาหาร', 'ทำกายภาพบำบัด',
   'ดูแลการกินยาตามแพทย์สั่ง', 'พลิกตัว/ป้องกันแผลกดทับ', 'พูดคุย/ประเมินสภาพจิตใจ', 'ให้คำแนะนำญาติ'];
 const ROLE_TH = { CM: 'CM', CG: 'CG', SUM: 'ผู้สรุปผล' };
-const STATUS_TH = { PENDING: 'รอตรวจ', APPROVED: 'อนุมัติแล้ว', RETURNED: 'ส่งกลับแก้', ACTIVE: 'ใช้งาน', DISABLED: 'ปิดใช้งาน' };
+const STATUS_TH = { PENDING: 'รอตรวจ', APPROVED: 'อนุมัติแล้ว', RETURNED: 'ส่งกลับแก้', ACTIVE: 'ใช้งาน', DISABLED: 'ปิดใช้งาน',
+  SUBMITTED: 'ส่งแล้ว รอรับทราบ', ACKNOWLEDGED: 'รับทราบแล้ว' };
+const PT_STATUS = { ACTIVE: 'ดูแลอยู่', DECEASED: 'เสียชีวิต', MOVED: 'ย้ายออก' };
 
-let ME = null;
+let ME = null, CFG = { rateOptions: [60, 70, 80] };
 const $app = document.getElementById('app');
 
 /* ---------- ตัวช่วย ---------- */
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 const fmt = iso => iso ? new Date(iso).toLocaleString('th-TH', { dateStyle:'short', timeStyle:'short' }) : '-';
+const fmtD = iso => iso ? new Date(iso).toLocaleDateString('th-TH', { dateStyle:'medium' }) : '-';
+const todayKey = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const thisMonth = () => todayKey().slice(0, 7);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 function toast(msg, ms) { const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms || 2500); }
-function busy(on) { document.getElementById('loading').style.display = on ? 'flex' : 'none'; }
+let BUSY = 0;
+function busy(d) { BUSY = Math.max(0, BUSY + d); document.getElementById('loading').style.display = BUSY ? 'block' : 'none'; }
 const has = (...roles) => ME && (ME.isAdmin || (ME.status === 'ACTIVE' && roles.some(r => ME.roles.includes(r))));
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+                set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } } };
 
+/** เรียกเซิร์ฟเวอร์ (ลองใหม่อัตโนมัติถ้าระบบไม่ว่างหรือเน็ตสะดุด) */
 async function api(action, payload) {
-  busy(true);
+  busy(1);
   try {
-    const res = await fetch(GAS_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // text/plain เพื่อเลี่ยง CORS preflight ของ Apps Script
-      body: JSON.stringify({ action, payload, idToken: liff.getIDToken() }),
-    });
-    const j = await res.json();
-    if (!j.ok) {
-      if (j.error === 'TOKEN_EXPIRED') { liff.logout(); liff.login(); }
-      throw new Error(j.error);
+    for (let attempt = 0; ; attempt++) {
+      let j;
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action, payload, idToken: liff.getIDToken() }),
+        });
+        j = await res.json();
+      } catch (netErr) {
+        if (attempt < 1) { await sleep(1200); continue; }
+        throw new Error('เชื่อมต่อไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ต');
+      }
+      if (j.ok) return j.data;
+      if (j.error === 'BUSY' && attempt < 3) { await sleep(1500 * (attempt + 1)); continue; }
+      if (j.error === 'TOKEN_EXPIRED') { liff.logout(); liff.login({ redirectUri: location.href }); }
+      throw new Error(j.error === 'BUSY' ? 'ระบบไม่ว่าง กรุณาลองใหม่อีกครั้ง' : j.error);
     }
-    return j.data;
-  } finally { busy(false); }
+  } finally { busy(-1); }
 }
 
 function setTitle(t, showBack) {
   document.getElementById('title').textContent = t;
   document.getElementById('back').style.display = showBack ? 'block' : 'none';
 }
-
-function go(page) { location.hash = page; }
+const param = () => decodeURIComponent((location.hash.split('?')[1] || ''));
+function go(page) { if (location.hash === '#' + page) route(); else location.hash = page; }
 window.addEventListener('hashchange', route);
 
 async function route() {
   const page = (location.hash || '#home').slice(1).split('?')[0];
-  const pages = { home, mycases, visit, history: historyPage, assign, review, report, admin, cgadmin, addcase };
+  const pages = { home, mycases, visit, history: historyPage, assign, review, report, admin, cgadmin,
+    addcase, importp, registry, editcase, dups };
   try { await (pages[page] || home)(); }
-  catch (e) { $app.innerHTML = `<div class="card">เกิดข้อผิดพลาด: ${esc(e.message)}</div>`; }
+  catch (e) { $app.innerHTML = `<div class="card">เกิดข้อผิดพลาด: ${esc(e.message)}</div><button class="btn sec" onclick="go('home')">กลับหน้าแรก</button>`; }
   window.scrollTo(0, 0);
 }
 
-/* ---------- เริ่มต้น ---------- */
+/* ---------- เริ่มต้น: แสดงเมนูจากข้อมูลที่จำไว้ทันที แล้วค่อยเช็กกับเซิร์ฟเวอร์ ---------- */
 (async function init() {
   try {
     await liff.init({ liffId: LIFF_ID });
     if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
-    ME = await api('me');
-    route();
+    const sub = (liff.getDecodedIDToken() || {}).sub || 'x';
+    const key = 'sltc_me_' + sub;
+    const cached = store.get(key);
+    const page = (location.hash || '#home').slice(1).split('?')[0];
+    if (cached && cached.me && (page === 'home' || page === '')) { ME = cached.me; CFG = cached.cfg || CFG; home(); }
+    const b = await api('bootstrap');
+    const changed = JSON.stringify(b.me) !== JSON.stringify(ME);
+    ME = b.me; CFG = { rateOptions: b.rateOptions };
+    store.set(key, { me: ME, cfg: CFG });
+    if (!cached || changed || (page !== 'home' && page !== '')) route();
   } catch (e) {
-    $app.innerHTML = `<div class="card">เปิดระบบไม่สำเร็จ: ${esc(e.message)}<br><span class="muted">กรุณาเปิดผ่านแอป LINE</span></div>`;
+    $app.innerHTML = `<div class="card">เปิดระบบไม่สำเร็จ: ${esc(e.message)}<br><span class="muted">กรุณาเปิดผ่านแอป LINE หรือลองใหม่อีกครั้ง</span></div>`;
   }
 })();
 
-/* ===================== หน้าแรก (เมนูตามบทบาท) ===================== */
+/* ===================== หน้าแรก ===================== */
 function home() {
   setTitle('Smart LTC', false);
-  const tags = ME.isAdmin ? '<span class="tag">แอดมิน</span>' : ME.roles.map(r => `<span class="tag">${ROLE_TH[r]}</span>`).join('');
+  const tags = ME.isAdmin ? `<span class="tag">${ME.isMainAdmin ? 'แอดมิน' : 'แอดมินสำรอง'}</span>` : ME.roles.map(r => `<span class="tag">${ROLE_TH[r]}</span>`).join('');
   let html = `<div class="card hello">สวัสดี<br><b>${esc(ME.fullName || 'ผู้ใช้ใหม่')}</b><br>${tags}</div>`;
-
   if (!ME.isAdmin && ME.status !== 'ACTIVE') {
     const msg = ME.status === 'DISABLED' ? 'บัญชีนี้ถูกปิดใช้งาน กรุณาติดต่อแอดมิน'
       : !ME.fullName ? 'กรุณากลับไปที่แชทบอท แล้วพิมพ์ชื่อ-นามสกุลจริงเพื่อลงทะเบียน'
-      : 'ลงทะเบียนแล้ว กำลังรอแอดมินกำหนดสิทธิ์';
+      : 'ลงทะเบียนแล้ว กำลังรอแอดมินหรือ CM กำหนดสิทธิ์';
     return $app.innerHTML = html + `<div class="card">⏳ ${msg}</div>`;
   }
-
   const btn = (page, icon, label, cls) => `<button class="${cls}" onclick="go('${page}')"><span>${icon}</span>${label}</button>`;
   let menu = '';
   if (has('CG')) menu += btn('visit', '📝', 'บันทึกการเยี่ยม', 'c3') + btn('mycases', '👵', 'เคสของฉัน', 'c2') + btn('history', '🕘', 'ประวัติที่ส่ง', 'c5');
-  if (has('CM')) menu += btn('addcase', '➕', 'เพิ่มเคสผู้ป่วย', 'c3') + btn('assign', '📋', 'มอบหมายเคส', 'c2') + btn('review', '✅', 'รอตรวจ', 'c4') + (ME.isAdmin ? '' : btn('cgadmin', '👥', 'จัดการ CG', 'c5'));
+  if (has('CM')) menu += btn('addcase', '➕', 'เพิ่มเคสผู้ป่วย', 'c3') + btn('importp', '📥', 'นำเข้าจากไฟล์', 'c6')
+    + btn('registry', '🗂️', 'ทะเบียนผู้ป่วย', 'c1') + btn('assign', '📋', 'มอบหมายเคส', 'c2') + btn('review', '✅', 'รอตรวจ', 'c4')
+    + (ME.isAdmin ? '' : btn('cgadmin', '👥', 'จัดการ CG', 'c5'));
   if (has('CM', 'SUM')) menu += btn('report', '📊', 'รายงานประจำเดือน', 'c1');
   if (ME.isAdmin) menu += btn('admin', '⚙️', 'จัดการผู้ใช้', 'c5');
   $app.innerHTML = html + `<div class="menu">${menu}</div>`;
@@ -143,7 +175,7 @@ async function mycases() {
   $app.innerHTML = list.length ? list.map(p => `
     <div class="card item">
       <h3>${esc(p.caseId)} · ${esc(p.fullName)}</h3>
-      <div class="muted">${p.age ? 'อายุ ' + esc(p.age) + ' ปี · ' : ''}📍 ${esc(p.address || '-')}<br>ADL: ${esc(p.adl || '-')}${p.rate ? ' · ' + esc(p.rate) + ' บาท/ครั้ง' : ''}${p.note ? '<br>หมายเหตุ: ' + esc(p.note) : ''}</div>
+      <div class="muted">${p.age ? 'อายุ ' + esc(p.age) + ' ปี · ' : ''}📍 ${esc(p.address || '-')}<br>ADL: ${esc(p.adl === '' ? '-' : p.adl)}${p.rate ? ' · ' + esc(p.rate) + ' บาท/ครั้ง' : ''}${p.note ? '<br>หมายเหตุ: ' + esc(p.note) : ''}</div>
       <button class="btn" onclick="go('visit?${encodeURIComponent(p.caseId)}')">📝 บันทึกการเยี่ยมเคสนี้</button>
     </div>`).join('') : '<div class="card muted">ยังไม่มีเคสที่ได้รับมอบหมาย</div>';
 }
@@ -152,36 +184,29 @@ async function mycases() {
 let PHOTOS = [];
 async function visit() {
   setTitle('บันทึกการเยี่ยม', true);
-  const pre = decodeURIComponent((location.hash.split('?')[1] || ''));
+  const pre = param();
   let list = await api('patients.list');
   if (!has('CM')) list = list.filter(p => p.cgUserId === ME.userId);
   if (!list.length) return $app.innerHTML = '<div class="card muted">ยังไม่มีเคสที่ได้รับมอบหมาย</div>';
   PHOTOS = [];
-
   $app.innerHTML = `
   <div class="card">
     <label>เลือกเคส</label>
     <select id="caseId">${list.map(p => `<option value="${esc(p.caseId)}" ${p.caseId === pre ? 'selected' : ''}>${esc(p.caseId)} · ${esc(p.fullName)}</option>`).join('')}</select>
-
     <label>ความดันโลหิต (mmHg)</label>
     <div class="row"><input id="bpSys" type="number" inputmode="numeric" placeholder="ตัวบน เช่น 120"><input id="bpDia" type="number" inputmode="numeric" placeholder="ตัวล่าง เช่น 80"></div>
     <label>ชีพจร (ครั้ง/นาที)</label>
     <input id="pulse" type="number" inputmode="numeric" placeholder="เช่น 78">
-
     <label>กิจกรรมที่ทำ</label>
     <div class="checks">${ACTIVITIES.map((a, i) => `<label><input type="checkbox" value="${esc(a)}" ${i === 0 ? 'checked' : ''}> ${esc(a)}</label>`).join('')}</div>
-
     <label>อาการ / ข้อสังเกต</label>
     <textarea id="symptoms" placeholder="เช่น รู้สึกตัวดี ทานอาหารได้ ไม่มีแผลกดทับ"></textarea>
-
     <label>รูปถ่าย (สูงสุด 3 รูป)</label>
     <input id="photo" type="file" accept="image/*" multiple>
     <div class="thumbs" id="thumbs"></div>
     <div class="muted" id="gps" style="margin-top:10px">📍 กำลังหาพิกัด...</div>
-
     <button class="btn" id="submitBtn" onclick="submitVisit()">ส่งงาน</button>
   </div>`;
-
   document.getElementById('photo').addEventListener('change', async e => {
     for (const f of [...e.target.files]) {
       if (PHOTOS.length >= 3) { toast('แนบได้สูงสุด 3 รูป'); break; }
@@ -190,12 +215,11 @@ async function visit() {
     e.target.value = '';
     renderThumbs();
   });
-
   window._gps = {};
   if (navigator.geolocation) {
     navigator.geolocation.getCurrentPosition(
-      p => { window._gps = { lat: p.coords.latitude.toFixed(6), lng: p.coords.longitude.toFixed(6) }; document.getElementById('gps').textContent = `📍 พิกัด ${window._gps.lat}, ${window._gps.lng}`; },
-      () => { document.getElementById('gps').textContent = '📍 ไม่ได้รับพิกัด (ส่งงานได้ตามปกติ)'; },
+      p => { window._gps = { lat: p.coords.latitude.toFixed(6), lng: p.coords.longitude.toFixed(6) }; const g = document.getElementById('gps'); if (g) g.textContent = `📍 พิกัด ${window._gps.lat}, ${window._gps.lng}`; },
+      () => { const g = document.getElementById('gps'); if (g) g.textContent = '📍 ไม่ได้รับพิกัด (ส่งงานได้ตามปกติ)'; },
       { enableHighAccuracy: true, timeout: 10000 });
   }
 }
@@ -205,7 +229,6 @@ function renderThumbs() {
     `<img src="${p.data}" onclick="if(confirm('ลบรูปนี้?')){PHOTOS.splice(${i},1);renderThumbs()}">`).join('');
 }
 
-/** ย่อรูปก่อนอัปโหลด ลดขนาดไฟล์และเวลาส่ง */
 function resize(file, max, q) {
   return new Promise((ok, bad) => {
     const img = new Image();
@@ -228,24 +251,20 @@ async function submitVisit() {
   if (!PHOTOS.length) return toast('กรุณาแนบรูปอย่างน้อย 1 รูป');
   if (!acts.length) return toast('กรุณาเลือกกิจกรรมที่ทำ');
   document.getElementById('submitBtn').disabled = true;
+  document.getElementById('submitBtn').textContent = 'กำลังส่ง...';
   try {
     const r = await api('visit.submit', {
       caseId: v('caseId'), bpSys: v('bpSys'), bpDia: v('bpDia'), pulse: v('pulse'),
-      symptoms: v('symptoms'), activities: acts, photos: PHOTOS,
-      lat: window._gps.lat, lng: window._gps.lng,
+      symptoms: v('symptoms'), activities: acts, photos: PHOTOS, lat: window._gps.lat, lng: window._gps.lng,
     });
     await postToGroup(r.groupText);
   } catch (e) {
     toast('ส่งไม่สำเร็จ: ' + e.message, 4000);
     document.getElementById('submitBtn').disabled = false;
+    document.getElementById('submitBtn').textContent = 'ส่งงาน';
   }
 }
 
-/**
- * โพสต์สรุปเข้ากลุ่ม
- * - ถ้าเปิดฟอร์มจาก "ในกลุ่ม" → ส่งข้อความในนามของ CG เข้ากลุ่มทันที (ไม่เสียโควตาบอท)
- * - ถ้าเปิดจากแชทบอท → ให้กดเลือกกลุ่มเพื่อแชร์
- */
 async function postToGroup(text) {
   const ctx = liff.getContext() || {};
   const msg = [{ type: 'text', text }];
@@ -275,7 +294,7 @@ async function historyPage() { // ห้ามตั้งชื่อว่า 
   const list = await api('visit.mine');
   $app.innerHTML = list.length ? list.map(v => `
     <div class="card item">
-      <h3>${esc(v.caseId)} · ${esc(v.patientName)} <span class="st ${v.status}">${STATUS_TH[v.status] || v.status}</span></h3>
+      <h3>${esc(v.caseId)} · ${esc(v.patientName)} <span class="st ${esc(v.status)}">${STATUS_TH[v.status] || esc(v.status)}</span></h3>
       <div class="muted">${fmt(v.timestamp)} · ${esc(v.visitId)}${v.reviewNote ? '<br>💬 ' + esc(v.reviewNote) : ''}</div>
     </div>`).join('') : '<div class="card muted">ยังไม่มีประวัติ</div>';
 }
@@ -283,28 +302,24 @@ async function historyPage() { // ห้ามตั้งชื่อว่า 
 /* ===================== CM: มอบหมายเคส ===================== */
 async function assign() {
   setTitle('มอบหมายเคส', true);
-  const [pts, cgs] = [await api('patients.list'), await api('users.cgList')];
+  const [pts, cgs] = await Promise.all([api('patients.list'), api('users.cgList')]);
   const opts = sel => '<option value="">— ยังไม่มอบหมาย —</option>' +
     cgs.map(c => `<option value="${esc(c.userId)}" ${c.userId === sel ? 'selected' : ''}>${esc(c.fullName)}</option>`).join('');
   const unassigned = pts.filter(p => !p.cgUserId).length;
   const count = id => pts.filter(p => p.cgUserId === id).length;
-
   const cgCard = cgs.length ? `
-    <div class="card">
-      <b>👥 CG ทั้งหมด ${cgs.length} คน</b>
+    <div class="card"><b>👥 CG ทั้งหมด ${cgs.length} คน</b>
       ${cgs.map(c => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f1f5f9">
         <span>${esc(c.fullName)}</span><span class="tag">${count(c.userId)} เคส</span></div>`).join('')}
     </div>` : `<div class="card">⚠️ ยังไม่มี CG ในระบบ<br><span class="muted">ให้ CG แอดบอทแล้วพิมพ์ชื่อ จากนั้นไปที่เมนู "จัดการ CG" เพื่อติ๊กสิทธิ์</span></div>`;
-
   $app.innerHTML = `
-    <div class="card muted">ผู้ป่วยทั้งหมด ${pts.length} ราย · ยังไม่มอบหมาย <b style="color:var(--r)">${unassigned}</b> ราย</div>
+    <div class="card muted">ผู้ป่วยที่ดูแลอยู่ ${pts.length} ราย · ยังไม่มอบหมาย <b style="color:var(--r)">${unassigned}</b> ราย</div>
     ${cgCard}
-    <button class="btn" style="margin:0 0 12px" onclick="go('addcase')">➕ เพิ่มเคสผู้ป่วยใหม่</button>
-    ${pts.length ? `<input class="search" placeholder="🔍 ค้นหาชื่อ / รหัสเคส / CG" oninput="filterCards(this.value)">` : '<div class="card muted">ยังไม่มีเคสผู้ป่วย กดปุ่มด้านบนเพื่อเพิ่ม</div>'}
+    ${pts.length ? `<input class="search" placeholder="🔍 ค้นหาชื่อ / รหัสเคส / CG" oninput="filterCards(this.value)">` : '<div class="card muted">ยังไม่มีเคสผู้ป่วย</div><button class="btn" onclick="go(\'addcase\')">➕ เพิ่มเคสผู้ป่วย</button>'}
     ${pts.map(p => `
     <div class="card item" data-q="${esc((p.caseId + ' ' + p.fullName + ' ' + (p.cgName || '')).toLowerCase())}">
       <h3>${esc(p.caseId)} · ${esc(p.fullName)}</h3>
-      <div class="muted">${p.age ? 'อายุ ' + esc(p.age) + ' ปี · ' : ''}${p.rate ? esc(p.rate) + ' บาท/ครั้ง · ' : ''}ADL ${esc(p.adl || '-')}<br>📍 ${esc(p.address || '-')}</div>
+      <div class="muted">${p.age ? 'อายุ ' + esc(p.age) + ' ปี · ' : ''}${p.rate ? esc(p.rate) + ' บาท/ครั้ง · ' : ''}ADL ${esc(p.adl === '' ? '-' : p.adl)}<br>📍 ${esc(p.address || '-')}</div>
       <label>CG ผู้ดูแล</label>
       <select onchange="doAssign('${esc(p.caseId)}', this)">${opts(p.cgUserId)}</select>
     </div>`).join('')}`;
@@ -325,10 +340,23 @@ async function doAssign(caseId, sel) {
 }
 
 /* ===================== CM: เพิ่มเคสผู้ป่วย ===================== */
+function rateRadios(selected) {
+  const rates = CFG.rateOptions.length ? CFG.rateOptions : [60, 70, 80];
+  const isOther = selected && rates.indexOf(Number(selected)) < 0;
+  return `<div class="checks">
+    ${rates.map((r, i) => `<label><input type="radio" name="rate" value="${r}" ${(selected ? Number(selected) === r : i === 0) ? 'checked' : ''}> ${r} บาท</label>`).join('')}
+    <label><input type="radio" name="rate" value="other" ${isOther ? 'checked' : ''}> อื่นๆ <input id="rateOther" type="number" inputmode="numeric" placeholder="ระบุ" value="${isOther ? esc(selected) : ''}" onfocus="document.querySelector('input[name=rate][value=other]').checked=true" style="width:110px;padding:6px;margin-left:6px"></label>
+  </div>`;
+}
+function readRate() {
+  let rate = (document.querySelector('input[name=rate]:checked') || {}).value;
+  if (rate === 'other') rate = document.getElementById('rateOther').value.trim();
+  return Number(rate);
+}
+
 async function addcase() {
   setTitle('เพิ่มเคสผู้ป่วย', true);
-  const [cfg, cgs] = [await api('config.get'), await api('users.cgList')];
-  const rates = cfg.rateOptions.length ? cfg.rateOptions : [60, 70, 80];
+  const cgs = await api('users.cgList');
   $app.innerHTML = `
   <div class="card">
     <label>คำนำหน้า</label>
@@ -339,38 +367,32 @@ async function addcase() {
     </div>
     <label>อายุ (ปี) *</label>
     <input id="age" type="number" inputmode="numeric" placeholder="เช่น 78">
-
     <label>ราคาต่อครั้ง (บาท) *</label>
-    <div class="checks" id="rates">
-      ${rates.map((r, i) => `<label><input type="radio" name="rate" value="${r}" ${i === 0 ? 'checked' : ''}> ${r} บาท</label>`).join('')}
-      <label><input type="radio" name="rate" value="other"> อื่นๆ <input id="rateOther" type="number" inputmode="numeric" placeholder="ระบุ" style="width:110px;padding:6px;margin-left:6px"></label>
-    </div>
-
+    ${rateRadios()}
     <label>ที่อยู่</label>
     <input id="address" placeholder="บ้านเลขที่ หมู่ ตำบล">
-    <label>คะแนน ADL</label>
-    <input id="adl" type="number" inputmode="numeric" placeholder="0–20">
-
+    <div class="row">
+      <div><label>คะแนน ADL</label><input id="adl" type="number" inputmode="numeric" placeholder="0–20"></div>
+      <div><label>งบ สปสช. (บาท)</label><input id="budget" type="number" inputmode="numeric" placeholder="เช่น 6000"></div>
+    </div>
     <label>มอบหมายให้ CG (เลือกทีหลังได้)</label>
     <select id="cgUserId"><option value="">— ยังไม่มอบหมาย —</option>${cgs.map(c => `<option value="${esc(c.userId)}">${esc(c.fullName)}</option>`).join('')}</select>
-
     <button class="btn" id="saveCase" onclick="saveCase()">💾 บันทึกเคส</button>
-  </div>`;
-  document.getElementById('rateOther').addEventListener('focus', () => { document.querySelector('input[name=rate][value=other]').checked = true; });
+  </div>
+  <button class="btn sec" onclick="go('importp')">📥 มีหลายรายชื่อ? นำเข้าจากไฟล์ Excel / Word</button>`;
 }
 
 async function saveCase() {
   const v = id => document.getElementById(id).value.trim();
-  let rate = (document.querySelector('input[name=rate]:checked') || {}).value;
-  if (rate === 'other') rate = v('rateOther');
+  const rate = readRate();
   if (!v('firstName') || !v('lastName')) return toast('กรุณากรอกชื่อและนามสกุล');
   if (!v('age')) return toast('กรุณากรอกอายุ');
-  if (!(Number(rate) > 0)) return toast('กรุณาเลือกราคาต่อครั้ง');
+  if (!(rate > 0)) return toast('กรุณาเลือกราคาต่อครั้ง');
   document.getElementById('saveCase').disabled = true;
   try {
     const r = await api('patients.add', {
       prefix: v('prefix'), firstName: v('firstName'), lastName: v('lastName'), age: v('age'),
-      rate: Number(rate), address: v('address'), adl: v('adl'), cgUserId: v('cgUserId'),
+      rate, address: v('address'), adl: v('adl'), budget: v('budget'), cgUserId: v('cgUserId'),
     });
     $app.innerHTML = `
       <div class="card">✅ เพิ่มเคส <b>${esc(r.caseId)}</b> · ${esc(r.fullName)} แล้ว
@@ -380,6 +402,356 @@ async function saveCase() {
   } catch (e) {
     toast('ไม่สำเร็จ: ' + e.message, 4000);
     document.getElementById('saveCase').disabled = false;
+  }
+}
+
+/* ===================== CM: ทะเบียนผู้ป่วย (แก้ไข / เปลี่ยนสถานะ) ===================== */
+let REG = { list: [], tab: 'ACTIVE' };
+async function registry() {
+  setTitle('ทะเบียนผู้ป่วย', true);
+  REG.list = await api('patients.list', { includeClosed: true });
+  renderRegistry();
+}
+function renderRegistry() {
+  const cnt = s => REG.list.filter(p => s === 'ALL' || p.status === s).length;
+  const tab = (s, label) => `<button class="${REG.tab === s ? 'on' : ''}" onclick="REG.tab='${s}';renderRegistry()">${label} (${cnt(s)})</button>`;
+  const list = REG.list.filter(p => REG.tab === 'ALL' || p.status === REG.tab);
+  $app.innerHTML = `
+    <div class="row" style="margin-bottom:10px">
+      <button class="btn sm" onclick="go('addcase')">➕ เพิ่มเคส</button>
+      <button class="btn sm blue" onclick="go('importp')">📥 นำเข้าไฟล์</button>
+      <button class="btn sm sec" onclick="go('dups')">🔍 ตรวจชื่อซ้ำ</button>
+    </div>
+    <div class="tabs">${tab('ACTIVE', 'ดูแลอยู่')}${tab('DECEASED', 'เสียชีวิต')}${tab('MOVED', 'ย้ายออก')}${tab('ALL', 'ทั้งหมด')}</div>
+    <input class="search" placeholder="🔍 ค้นหาชื่อ / รหัสเคส" oninput="filterCards(this.value)">
+    ${list.length ? list.map(regCard).join('') : '<div class="card muted">ไม่มีรายการ</div>'}`;
+}
+function regCard(p) {
+  const closed = p.status !== 'ACTIVE';
+  return `
+  <div class="card item" data-q="${esc((p.caseId + ' ' + p.fullName).toLowerCase())}">
+    <h3>${esc(p.caseId)} · ${esc(p.fullName)} <span class="st ${esc(p.status)}">${PT_STATUS[p.status] || esc(p.status)}</span></h3>
+    <div class="muted">${p.age ? 'อายุ ' + esc(p.age) + ' ปี · ' : ''}${p.rate ? esc(p.rate) + ' บาท/ครั้ง · ' : ''}CG: ${esc(p.cgName || '-')}
+      ${closed ? `<br>${PT_STATUS[p.status]} เมื่อ ${fmtD(p.statusDate)}${p.statusReason ? ' · ' + esc(p.statusReason) : ''}` : ''}</div>
+    <div class="row">
+      <button class="btn sm sec" onclick="go('editcase?${encodeURIComponent(p.caseId)}')">✏️ แก้ไข</button>
+      ${p.status === 'ACTIVE' ? `<button class="btn sm sec" onclick="statusForm('${esc(p.caseId)}','DECEASED')">⚰️ เสียชีวิต</button>
+        <button class="btn sm sec" onclick="statusForm('${esc(p.caseId)}','MOVED')">🏠 ย้ายออก</button>` : ''}
+      ${p.status === 'MOVED' ? `<button class="btn sm" onclick="statusForm('${esc(p.caseId)}','ACTIVE')">↩️ เปิดเคส (ย้ายกลับ)</button>` : ''}
+    </div>
+    <div id="sf_${esc(p.caseId)}"></div>
+  </div>`;
+}
+function statusForm(caseId, status) {
+  document.querySelectorAll('[id^=sf_]').forEach(el => el.innerHTML = '');
+  const label = status === 'ACTIVE' ? 'เปิดเคสใหม่ (ย้ายกลับเข้ามา)' : 'เปลี่ยนสถานะเป็น "' + PT_STATUS[status] + '"';
+  document.getElementById('sf_' + caseId).innerHTML = `
+    <div style="background:#f9fafb;border-radius:10px;padding:10px;margin-top:10px">
+      <b>${label}</b>
+      <label>วันที่ (ค่าเริ่มต้นคือวันนี้)</label>
+      <input type="date" id="sfDate" value="${todayKey()}" max="${todayKey()}">
+      <label>${status === 'MOVED' ? 'ย้ายไปที่ / หมายเหตุ' : 'สาเหตุ / หมายเหตุ'}</label>
+      <input id="sfReason" placeholder="ไม่บังคับ">
+      ${status !== 'ACTIVE' ? '<div class="muted" style="margin-top:8px">เคสนี้จะไม่แสดงในรายการของ CG และคิดยอดเบิกถึงวันที่นี้</div>' : ''}
+      <div class="row">
+        <button class="btn sm ${status === 'ACTIVE' ? '' : 'red'}" onclick="saveStatus('${esc(caseId)}','${status}')">ยืนยัน</button>
+        <button class="btn sm sec" onclick="document.getElementById('sf_${esc(caseId)}').innerHTML=''">ยกเลิก</button>
+      </div>
+    </div>`;
+}
+async function saveStatus(caseId, status) {
+  try {
+    const r = await api('patients.setStatus', { caseId, status, date: document.getElementById('sfDate').value, reason: document.getElementById('sfReason').value.trim() });
+    toast(`${caseId}: ${PT_STATUS[r.status]} (${r.statusDate})`, 3000);
+    REG.list = await api('patients.list', { includeClosed: true });
+    renderRegistry();
+  } catch (e) { toast('ไม่สำเร็จ: ' + e.message, 4000); }
+}
+
+async function editcase() {
+  setTitle('แก้ไขประวัติผู้ป่วย', true);
+  const id = param();
+  const p = (await api('patients.list', { includeClosed: true })).find(x => x.caseId === id);
+  if (!p) return $app.innerHTML = '<div class="card">ไม่พบเคส</div>';
+  $app.innerHTML = `
+  <div class="card">
+    <div class="muted">${esc(p.caseId)} · สถานะ: ${PT_STATUS[p.status] || esc(p.status)}</div>
+    <label>ชื่อ-นามสกุล (รวมคำนำหน้า) *</label><input id="fullName" value="${esc(p.fullName)}">
+    <div class="row">
+      <div><label>อายุ (ปี)</label><input id="age" type="number" inputmode="numeric" value="${esc(p.age)}"></div>
+      <div><label>คะแนน ADL</label><input id="adl" type="number" inputmode="numeric" value="${esc(p.adl)}"></div>
+    </div>
+    <label>ราคาต่อครั้ง (บาท) *</label>${rateRadios(p.rate)}
+    <label>งบ สปสช. (บาท)</label><input id="budget" type="number" inputmode="numeric" value="${esc(p.budget)}">
+    <label>ที่อยู่</label><input id="address" value="${esc(p.address)}">
+    <label>หมายเหตุ</label><textarea id="note">${esc(p.note)}</textarea>
+    <div class="muted" style="margin-top:8px">ราคาที่แก้จะมีผลกับการเยี่ยมครั้งถัดไป ครั้งที่บันทึกไปแล้วใช้ราคาเดิม</div>
+    <button class="btn" id="saveEdit" onclick="saveEdit('${esc(p.caseId)}')">💾 บันทึกการแก้ไข</button>
+  </div>`;
+}
+async function saveEdit(caseId) {
+  const v = id => document.getElementById(id).value.trim();
+  const rate = readRate();
+  if (!(rate > 0)) return toast('กรุณาเลือกราคาต่อครั้ง');
+  document.getElementById('saveEdit').disabled = true;
+  try {
+    const r = await api('patients.update', { caseId, fullName: v('fullName'), age: v('age'), adl: v('adl'), rate, budget: v('budget'), address: v('address'), note: v('note') });
+    toast(r.changed ? 'บันทึกแล้ว' : 'ไม่มีข้อมูลที่เปลี่ยน');
+    go('registry');
+  } catch (e) { toast('ไม่สำเร็จ: ' + e.message, 4000); document.getElementById('saveEdit').disabled = false; }
+}
+
+async function dups() {
+  setTitle('ตรวจชื่อซ้ำ', true);
+  const groups = await api('patients.duplicates');
+  $app.innerHTML = `<div class="card muted">พบชื่อซ้ำ ${groups.length} กลุ่ม · เลือกเคสที่จะเก็บไว้ แล้วกด "รวม" ประวัติการเยี่ยมของเคสอื่นจะย้ายมาอยู่ที่เคสนี้<br>⚠️ ตรวจให้แน่ใจว่าเป็นคนเดียวกันจริง (เช่น ที่อยู่และอายุตรงกัน)</div>` +
+    (groups.length ? groups.map((g, gi) => `
+    <div class="card">
+      ${g.map((p, i) => `<label class="checks" style="display:flex;gap:8px;align-items:flex-start;color:var(--t)">
+        <input type="radio" name="keep${gi}" value="${esc(p.caseId)}" ${i === 0 ? 'checked' : ''} style="width:20px;height:20px;margin-top:3px">
+        <span><b>${esc(p.caseId)}</b> · ${esc(p.fullName)} <span class="st ${esc(p.status)}">${PT_STATUS[p.status] || esc(p.status)}</span><br>
+        <span class="muted">${p.age ? 'อายุ ' + esc(p.age) + ' · ' : ''}${esc(p.address || '-')} · CG: ${esc(p.cgName || '-')}</span></span></label>`).join('')}
+      <button class="btn sm" onclick="doMerge(${gi}, ${esc(JSON.stringify(g.map(p => p.caseId)))})">🔗 รวมเป็นเคสเดียว</button>
+    </div>`).join('') : '<div class="card">✅ ไม่พบชื่อซ้ำ</div>');
+}
+async function doMerge(gi, ids) {
+  const keep = document.querySelector(`input[name=keep${gi}]:checked`).value;
+  const others = ids.filter(x => x !== keep);
+  if (!confirm(`รวม ${others.join(', ')} เข้ากับ ${keep} ?\nเคสที่รวมออกจะถูกซ่อน (ข้อมูลยังเก็บไว้)`)) return;
+  try {
+    for (const r of others) await api('patients.merge', { keepId: keep, removeId: r });
+    toast('รวมเคสแล้ว');
+    dups();
+  } catch (e) { toast('ไม่สำเร็จ: ' + e.message, 4000); }
+}
+
+/* ===================== CM: นำเข้าจากไฟล์ Excel / Word ===================== */
+const IMPORT_FIELDS = { '': '— ไม่ใช้ —', fullName: 'ชื่อ-สกุล (รวม)', prefix: 'คำนำหน้า', firstName: 'ชื่อ', lastName: 'นามสกุล',
+  age: 'อายุ', birthDate: 'วันเกิด', houseNo: 'บ้านเลขที่', moo: 'หมู่', address: 'ที่อยู่', adl: 'คะแนน ADL',
+  budget: 'งบ สปสช.', rate: 'ราคา/ครั้ง', note: 'หมายเหตุ' };
+const PREFIX_RE = /^(นางสาว|นาง|นาย|น\.ส\.|ด\.ช\.|ด\.ญ\.|เด็กชาย|เด็กหญิง)\s*/;
+const normName = s => String(s || '').trim().replace(PREFIX_RE, '').replace(/\s+/g, '');
+
+/** เดาว่าหัวคอลัมน์นี้คือข้อมูลอะไร */
+function guessField(h) {
+  const n = String(h || '').toLowerCase().replace(/[\s.\-_/()]/g, '');
+  if (!n) return '';
+  if (/^(ลำดับ|ที่|no|ลำดับที่)$/.test(n) || /บัตร|เลขประจำตัว|cid|โทร|phone/.test(n)) return '';
+  if (/คำนำหน้า/.test(n)) return 'prefix';
+  if (/^ชื่อ.*สกุล|^name|ชื่อผู้/.test(n)) return 'fullName';
+  if (/^(นามสกุล|สกุล|lastname|surname)/.test(n)) return 'lastName';
+  if (/^(ชื่อ|firstname)/.test(n)) return 'firstName';
+  if (/อายุ|^age/.test(n)) return 'age';
+  if (/เกิด|birth|dob/.test(n)) return 'birthDate';
+  if (/บ้านเลขที่|^เลขที่/.test(n)) return 'houseNo';
+  if (/^(หมู่|หมู่ที่|ม|moo)$/.test(n)) return 'moo';
+  if (/ที่อยู่|address|ตำบล/.test(n)) return 'address';
+  if (/adl|barthel|คะแนน/.test(n)) return 'adl';
+  if (/งบ|สปสช|budget/.test(n)) return 'budget';
+  if (/ราคา|อัตรา|ค่าดูแล|ค่าตอบแทน|rate/.test(n)) return 'rate';
+  if (/หมายเหตุ|note|กลุ่ม|โรค|ปัญหา/.test(n)) return 'note';
+  return '';
+}
+
+/** หาแถวหัวตาราง (แถวที่มีชื่อคอลัมน์ที่รู้จักมากที่สุด ใน 10 แถวแรก) */
+function detectHeader(rows) {
+  let best = -1, bestScore = 1;
+  for (let i = 0; i < Math.min(10, rows.length); i++) {
+    const score = rows[i].filter(c => guessField(c)).length;
+    if (score > bestScore) { best = i; bestScore = score; }
+  }
+  return best;
+}
+
+function ageFromBirth(v) {
+  if (v === '' || v == null) return '';
+  let d = null;
+  if (typeof v === 'number' && v > 1000 && v < 80000) d = new Date(Math.round((v - 25569) * 86400000));
+  else {
+    const m = String(v).trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);
+    if (m) {
+      let y = Number(m[3]);
+      if (y < 100) y += y > 40 ? 2400 : 2500;
+      if (y > 2400) y -= 543;
+      d = new Date(y, Number(m[2]) - 1, Number(m[1]));
+    } else {
+      const yOnly = String(v).match(/(25\d\d|19\d\d|20\d\d)/);
+      if (yOnly) { let y = Number(yOnly[1]); if (y > 2400) y -= 543; d = new Date(y, 6, 1); }
+    }
+  }
+  if (!d || isNaN(d)) return '';
+  const now = new Date();
+  let a = now.getFullYear() - d.getFullYear();
+  if (now < new Date(now.getFullYear(), d.getMonth(), d.getDate())) a--;
+  return a > 0 && a < 130 ? a : '';
+}
+
+/** แปลงตารางเป็นรายการผู้ป่วย ตามการจับคู่คอลัมน์ */
+function buildRecords(rows, headerIdx, mapping, existing, defaultRate) {
+  const seen = {};
+  (existing || []).forEach(p => { seen[normName(p.fullName)] = p.caseId; });
+  const out = [];
+  for (let i = headerIdx + 1; i < rows.length; i++) {
+    const row = rows[i];
+    const get = f => { const j = mapping.indexOf(f); return j < 0 ? '' : String(row[j] == null ? '' : row[j]).trim(); };
+    const raw = f => { const j = mapping.indexOf(f); return j < 0 ? '' : row[j]; };
+    if (!row.some(c => String(c == null ? '' : c).trim())) continue;
+    let prefix = get('prefix'), first = get('firstName'), last = get('lastName');
+    let full = get('fullName');
+    if (!first && full) {
+      const m = full.match(PREFIX_RE);
+      if (m) { prefix = prefix || m[1]; full = full.slice(m[0].length); }
+      const parts = full.split(/\s+/);
+      first = parts.shift() || ''; last = parts.join(' ');
+    } else if (first) {
+      const m = first.match(PREFIX_RE);
+      if (m && !prefix) { prefix = m[1]; first = first.slice(m[0].length).trim(); }
+    }
+    let age = get('age').replace(/[^\d.]/g, '');
+    age = age ? Math.floor(Number(age)) : ageFromBirth(raw('birthDate'));
+    const addr = [get('houseNo'), get('moo') ? 'ม.' + get('moo').replace(/^ม\.?\s*/, '') : '', get('address')].filter(Boolean).join(' ');
+    const rate = Number(get('rate').replace(/[^\d.]/g, '')) || '';
+    const rec = { index: i + 1, prefix, firstName: first, lastName: last, fullName: (prefix + first + ' ' + last).trim(),
+      age, address: addr, adl: get('adl').replace(/[^\d.]/g, ''), budget: get('budget').replace(/[^\d.]/g, ''), rate, note: get('note') };
+    let problem = '';
+    if (!first || !last) problem = 'ไม่มีชื่อหรือนามสกุล';
+    else if (age !== '' && !(age > 0 && age < 130)) problem = 'อายุไม่ถูกต้อง';
+    else if (!(rate || defaultRate)) problem = 'ไม่มีราคา';
+    else if (seen[normName(rec.fullName)]) problem = 'ชื่อซ้ำกับ ' + seen[normName(rec.fullName)];
+    if (!problem) seen[normName(rec.fullName)] = 'แถว ' + rec.index;
+    rec.problem = problem;
+    out.push(rec);
+  }
+  return out;
+}
+
+/** ข้อความล้วน (Word ที่ไม่มีตาราง) → แถว */
+function textToRows(text) {
+  const lines = String(text).split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const rows = lines.map(l => l.split(/\t|\s{2,}|\s*\|\s*|,\s*/).map(s => s.trim()).filter(s => s !== ''));
+  if (detectHeader(rows) >= 0) return rows;
+  // ไม่มีหัวตาราง: ดึงชื่อ อายุ จากแต่ละบรรทัด
+  const out = [['ชื่อ-สกุล', 'อายุ', 'หมายเหตุ']];
+  lines.forEach(l => {
+    let s = l.replace(/^\d+[.)]\s*/, '');
+    const am = s.match(/อายุ\s*(\d{1,3})/);
+    const age = am ? am[1] : '';
+    if (am) s = s.replace(am[0], ' ');
+    const nm = s.match(/^((?:นางสาว|นาง|นาย|น\.ส\.)?\s*\S+\s+\S+)/);
+    if (nm) out.push([nm[1].trim(), age, s.slice(nm[0].length).trim()]);
+  });
+  return out;
+}
+
+const LIBS = {};
+function loadScript(src) {
+  if (!LIBS[src]) LIBS[src] = new Promise((ok, bad) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => bad(new Error('โหลดตัวอ่านไฟล์ไม่สำเร็จ')); document.head.appendChild(s); });
+  return LIBS[src];
+}
+
+let IMP = null;
+async function importp() {
+  setTitle('นำเข้าผู้ป่วยจากไฟล์', true);
+  IMP = { rows: [], header: -1, mapping: [], existing: [], records: [], defaultRate: CFG.rateOptions[0] || 60 };
+  $app.innerHTML = `
+  <div class="card">
+    <b>📥 นำเข้ารายชื่อจาก Excel หรือ Word</b>
+    <div class="muted" style="margin-top:6px">รองรับ .xlsx .xls .csv และ .docx (ข้อมูลในตาราง) ระบบจะหาคอลัมน์ ชื่อ-สกุล อายุ ที่อยู่ ADL งบ ให้อัตโนมัติ และตรวจชื่อซ้ำก่อนบันทึก<br>ไฟล์ถูกอ่านในเครื่องนี้ ไม่ถูกเก็บไว้ที่ไหน · แนะนำให้ทำบนคอม</div>
+    <label>ราคาต่อครั้ง (ใช้กับแถวที่ไฟล์ไม่ได้ระบุราคา)</label>
+    ${rateRadios()}
+    <label>เลือกไฟล์</label>
+    <input type="file" id="impFile" accept=".xlsx,.xls,.csv,.docx">
+  </div>
+  <div id="impOut"></div>`;
+  document.getElementById('impFile').addEventListener('change', e => e.target.files[0] && readImportFile(e.target.files[0]));
+}
+
+async function readImportFile(file) {
+  if (file.size > 5 * 1024 * 1024) return toast('ไฟล์ใหญ่เกิน 5 MB');
+  const out = document.getElementById('impOut');
+  out.innerHTML = '<div class="card muted">กำลังอ่านไฟล์...</div>';
+  try {
+    const buf = await file.arrayBuffer();
+    let rows = [];
+    if (/\.docx$/i.test(file.name)) {
+      await loadScript('https://cdn.jsdelivr.net/npm/mammoth@1/mammoth.browser.min.js');
+      const html = (await mammoth.convertToHtml({ arrayBuffer: buf })).value;
+      const tables = [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('table')];
+      if (tables.length) {
+        const t = tables.sort((a, b) => b.rows.length - a.rows.length)[0];
+        rows = [...t.rows].map(tr => [...tr.cells].map(td => td.textContent.trim()));
+      } else {
+        rows = textToRows((await mammoth.extractRawText({ arrayBuffer: buf })).value);
+      }
+    } else {
+      await loadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
+      const wb = XLSX.read(buf, { type: 'array' });
+      const best = wb.SheetNames.map(n => XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: '' }))
+        .sort((a, b) => b.length - a.length)[0] || [];
+      rows = best.map(r => r.map(c => (typeof c === 'number' ? c : String(c).trim())));
+    }
+    rows = rows.filter(r => r.some(c => String(c).trim() !== ''));
+    if (rows.length < 1) throw new Error('ไม่พบข้อมูลในไฟล์');
+    IMP.rows = rows;
+    IMP.header = detectHeader(rows);
+    const head = IMP.header >= 0 ? rows[IMP.header] : rows[0].map((_, j) => 'คอลัมน์ ' + (j + 1));
+    const width = Math.max(...rows.map(r => r.length));
+    IMP.mapping = Array.from({ length: width }, (_, j) => guessField(head[j]));
+    IMP.headLabels = Array.from({ length: width }, (_, j) => String(head[j] || 'คอลัมน์ ' + (j + 1)));
+    IMP.existing = await api('patients.list', { includeClosed: true });
+    renderImport();
+  } catch (e) {
+    out.innerHTML = `<div class="card">อ่านไฟล์ไม่สำเร็จ: ${esc(e.message)}</div>`;
+  }
+}
+
+function renderImport() {
+  IMP.defaultRate = readRate() || IMP.defaultRate;
+  IMP.records = buildRecords(IMP.rows, IMP.header, IMP.mapping, IMP.existing, IMP.defaultRate);
+  const good = IMP.records.filter(r => !r.problem), bad = IMP.records.filter(r => r.problem);
+  const hasName = IMP.mapping.includes('fullName') || IMP.mapping.includes('firstName');
+  document.getElementById('impOut').innerHTML = `
+  <div class="card">
+    <b>จับคู่คอลัมน์</b> <span class="muted">(ระบบเดาให้แล้ว แก้ได้ถ้าไม่ถูก)</span>
+    ${IMP.headLabels.map((h, j) => `<div class="row" style="align-items:center;margin-top:6px">
+      <div class="muted" style="flex:1.2">${esc(h)}</div>
+      <select style="flex:1" onchange="IMP.mapping[${j}]=this.value;renderImport()">${Object.keys(IMP_FIELDS_SORTED()).map(k => `<option value="${k}" ${IMP.mapping[j] === k ? 'selected' : ''}>${IMPORT_FIELDS[k]}</option>`).join('')}</select>
+    </div>`).join('')}
+    ${hasName ? '' : '<div style="color:var(--r);margin-top:8px">⚠️ ยังไม่ได้เลือกคอลัมน์ชื่อ</div>'}
+  </div>
+  <div class="card"><b>ผลการตรวจ:</b> นำเข้าได้ <b style="color:var(--g)">${good.length}</b> ราย · ข้าม <b style="color:var(--r)">${bad.length}</b> ราย</div>
+  ${IMP.records.slice(0, 200).map(r => `
+    <div class="card mini ${r.problem ? 'bad-row' : 'ok-row'}">
+      <b>${esc(r.fullName || '(ไม่มีชื่อ)')}</b> ${r.age !== '' ? '· ' + esc(r.age) + ' ปี' : ''} · ${esc(r.rate || IMP.defaultRate)} บาท
+      <div class="muted">แถว ${r.index}${r.address ? ' · ' + esc(r.address) : ''}${r.adl ? ' · ADL ' + esc(r.adl) : ''}${r.budget ? ' · งบ ' + esc(r.budget) : ''}${r.problem ? ' · <span style="color:var(--r)">' + esc(r.problem) + '</span>' : ''}</div>
+    </div>`).join('')}
+  ${IMP.records.length > 200 ? `<div class="muted">แสดง 200 แถวแรกจาก ${IMP.records.length}</div>` : ''}
+  <button class="btn" id="impBtn" ${good.length ? '' : 'disabled'} onclick="doImport()">📥 นำเข้า ${good.length} ราย</button>`;
+}
+function IMP_FIELDS_SORTED() { return IMPORT_FIELDS; }
+
+async function doImport() {
+  const good = IMP.records.filter(r => !r.problem);
+  if (!confirm(`นำเข้าผู้ป่วย ${good.length} ราย ?`)) return;
+  const btn = document.getElementById('impBtn'); btn.disabled = true;
+  let added = 0, first = '', last = '';
+  const skipped = [];
+  try {
+    for (let i = 0; i < good.length; i += 100) {
+      btn.textContent = `กำลังนำเข้า ${Math.min(i + 100, good.length)}/${good.length}...`;
+      const chunk = good.slice(i, i + 100).map(({ problem, ...r }) => r);
+      const res = await api('patients.import', { rows: chunk, defaultRate: IMP.defaultRate });
+      added += res.added; if (!first) first = res.first; if (res.last) last = res.last;
+      skipped.push(...res.skipped);
+    }
+    document.getElementById('impOut').innerHTML = `
+      <div class="card">✅ นำเข้าแล้ว <b>${added}</b> ราย${first ? ` (${esc(first)}–${esc(last)})` : ''}
+      ${skipped.length ? `<br><span style="color:var(--r)">ข้าม ${skipped.length} ราย:</span><br>` + skipped.map(s => `แถว ${esc(s.index)} ${esc(s.name)} — ${esc(s.reason)}`).join('<br>') : ''}</div>
+      <button class="btn" onclick="go('assign')">📋 ไปมอบหมาย CG</button>
+      <button class="btn sec" onclick="go('registry')">🗂️ ดูทะเบียนผู้ป่วย</button>`;
+  } catch (e) {
+    toast('นำเข้าไม่สำเร็จ: ' + e.message, 5000);
+    btn.disabled = false; btn.textContent = `📥 นำเข้า ${good.length} ราย`;
   }
 }
 
@@ -395,9 +767,9 @@ async function review() {
         ความดัน: <b>${v.bpSys ? esc(v.bpSys) + '/' + esc(v.bpDia) : '-'}</b> · ชีพจร: <b>${esc(v.pulse || '-')}</b><br>
         กิจกรรม: ${esc(v.activities || '-')}<br>
         อาการ: ${esc(v.symptoms || '-')}
-        ${v.lat ? `<br><a href="https://maps.google.com/?q=${esc(v.lat)},${esc(v.lng)}" target="_blank">📍 ดูพิกัดบนแผนที่</a>` : ''}
+        ${v.lat ? `<br><a href="https://maps.google.com/?q=${encodeURIComponent(v.lat)},${encodeURIComponent(v.lng)}" target="_blank">📍 ดูพิกัดบนแผนที่</a>` : ''}
       </div>
-      <div class="thumbs">${v.thumbs.map((t, i) => t ? `<a href="${esc(v.photoUrls[i] || '#')}" target="_blank"><img src="${t}"></a>` : '').join('')}</div>
+      <div class="thumbs">${v.thumbs.map(t => t ? `<img src="${esc(t)}">` : '').join('')}</div>
       <div class="row">
         <button class="btn" onclick="decide('${esc(v.visitId)}','APPROVED')">✅ ผ่าน</button>
         <button class="btn red" onclick="decide('${esc(v.visitId)}','RETURNED')">↩️ ส่งกลับแก้</button>
@@ -418,52 +790,108 @@ async function decide(visitId, decision) {
   } catch (e) { toast('ไม่สำเร็จ: ' + e.message, 4000); }
 }
 
-/* ===================== รายงานประจำเดือน ===================== */
-function report() {
+/* ===================== รายงานประจำเดือน / ส่งรายงาน ===================== */
+async function report() {
   setTitle('รายงานประจำเดือน', true);
-  const now = new Date();
-  const ym = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+  const isCM = has('CM'), isSum = has('SUM');
   $app.innerHTML = `
     <div class="card">
       <label>เลือกเดือน</label>
-      <input id="month" type="month" value="${ym}">
-      <button class="btn blue" onclick="makeReport()">📊 สร้างรายงาน + ไฟล์ Excel</button>
-      <div class="muted" style="margin-top:10px">ยอดเบิกและฎีกา: รอกำหนดหลักเกณฑ์ (จะเพิ่มในเวอร์ชันถัดไป)</div>
+      <input id="month" type="month" value="${thisMonth()}">
+      <button class="btn blue" onclick="makeReport()">📊 สร้างรายงาน</button>
     </div>
-    <div id="out"></div>`;
+    <div id="out"></div>
+    <div id="subs"></div>`;
+  loadSubmissions(isSum);
 }
 
 async function makeReport() {
+  const month = document.getElementById('month').value;
   try {
-    const r = await api('report.monthly', { month: document.getElementById('month').value });
+    const r = await api('report.monthly', { month });
     document.getElementById('out').innerHTML = `
       <div class="card">
         <b>สรุปเดือน ${esc(r.month)}</b><br>
-        บันทึกทั้งหมด ${r.totalVisits} ครั้ง · อนุมัติ ${r.approved} · รอตรวจ ${r.pending}
-        ${r.totalPay != null ? '<br>ยอดเบิกรวม ' + Number(r.totalPay).toLocaleString() + ' บาท' : ''}
-        <button class="btn" onclick="liff.openWindow({url:'${esc(r.xlsxUrl)}',external:true})">⬇️ เปิดไฟล์ Excel</button>
-        <button class="btn sec" onclick="liff.openWindow({url:'${esc(r.sheetUrl)}',external:true})">เปิดใน Google Sheets</button>
+        เยี่ยมที่นำมาคิดยอด ${r.approved} ครั้ง · รอตรวจ ${r.pending}<br>
+        ยอดเบิกรวม <b>${Number(r.totalPay).toLocaleString()}</b> บาท<br>
+        <span class="muted">เสียชีวิต ${r.deceased} · ย้ายออก ${r.moved} · ย้ายกลับ ${r.reopened}</span>
+        <button class="btn" onclick="downloadReport('${esc(r.month)}')">⬇️ ดาวน์โหลด Excel</button>
+        ${ME.isAdmin ? `<button class="btn sec" onclick="liff.openWindow({url:'${esc(r.sheetUrl)}',external:true})">เปิดใน Google Sheets</button>` : ''}
+        ${has('CM') ? `<button class="btn blue" onclick="submitReport('${esc(r.month)}', ${Number(r.pending) || 0})">📤 ส่งรายงานให้ผู้สรุปผล</button>` : ''}
       </div>`;
   } catch (e) { toast('ไม่สำเร็จ: ' + e.message, 4000); }
+}
+
+async function submitReport(month, pending) {
+  if (pending && !confirm(`ยังมีงานรอตรวจ ${pending} รายการ (จะไม่ถูกนับในยอด)\nต้องการส่งรายงานเลยไหม?`)) return;
+  const note = prompt('หมายเหตุถึงผู้สรุปผล (ไม่บังคับ)') || '';
+  try {
+    await api('report.submit', { month, note });
+    toast('ส่งรายงานแล้ว และแจ้งผู้สรุปผลทางไลน์แล้ว', 3500);
+    loadSubmissions(has('SUM'));
+  } catch (e) { toast('ไม่สำเร็จ: ' + e.message, 4000); }
+}
+
+async function loadSubmissions(isSum) {
+  try {
+    const list = await api('report.submissions');
+    document.getElementById('subs').innerHTML = `<div class="card"><b>📤 ประวัติการส่งรายงาน</b>
+      ${list.length ? list.map(s => `
+        <div style="border-top:1px solid #f1f5f9;padding:10px 0">
+          <b>${esc(s.month)}</b> <span class="st ${esc(s.status)}">${STATUS_TH[s.status] || esc(s.status)}</span><br>
+          <span class="muted">ส่งโดย ${esc(s.submittedBy)} · ${fmt(s.submittedAt)} · ${Number(s.approved || 0)} ครั้ง · ${Number(s.totalPay || 0).toLocaleString()} บาท
+          ${s.pending ? ` · รอตรวจ ${esc(s.pending)}` : ''}${s.note ? '<br>💬 ' + esc(s.note) : ''}${s.ackBy ? '<br>✅ รับทราบโดย ' + esc(s.ackBy) + ' · ' + fmt(s.ackAt) : ''}</span>
+          <div class="row">
+            <button class="btn sm sec" onclick="downloadReport('${esc(s.month)}')">⬇️ Excel</button>
+            ${isSum && s.status === 'SUBMITTED' ? `<button class="btn sm" onclick="ackReport('${esc(s.month)}')">✅ รับทราบ</button>` : ''}
+          </div>
+        </div>`).join('') : '<div class="muted">ยังไม่มีการส่งรายงาน</div>'}</div>`;
+  } catch (e) { /* ไม่มีสิทธิ์ก็ไม่แสดง */ }
+}
+
+async function ackReport(month) {
+  try { await api('report.ack', { month }); toast('รับทราบแล้ว'); loadSubmissions(true); }
+  catch (e) { toast('ไม่สำเร็จ: ' + e.message, 4000); }
+}
+
+/** ดาวน์โหลดไฟล์ Excel ผ่านระบบ (ไม่ต้องแชร์ Google Drive) */
+async function downloadReport(month) {
+  try {
+    const f = await api('report.download', { month });
+    const bytes = Uint8Array.from(atob(f.data), c => c.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes], { type: f.mime }));
+    const a = document.createElement('a');
+    a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    if (liff.isInClient()) {
+      toast('ถ้าไฟล์ไม่ดาวน์โหลดในไลน์ ให้เปิดเมนูนี้ในเบราว์เซอร์หรือบนคอม', 5000);
+    }
+  } catch (e) { toast('ดาวน์โหลดไม่สำเร็จ: ' + e.message, 4000); }
 }
 
 /* ===================== แอดมิน: จัดการผู้ใช้ ===================== */
 async function admin() {
   setTitle('จัดการผู้ใช้', true);
-  const users = (await api('users.list')).sort((a, b) => (b.isAdmin ? 1 : 0) - (a.isAdmin ? 1 : 0));
+  const users = (await api('users.list')).sort((a, b) => (b.isMainAdmin - a.isMainAdmin) || (b.isBackupAdmin - a.isBackupAdmin));
   const pending = users.filter(u => u.status === 'PENDING' && u.fullName).length;
   $app.innerHTML = `
-    <div class="card muted">ผู้ใช้ ${users.length} คน · รออนุมัติ <b style="color:var(--r)">${pending}</b> คน<br>ติ๊กบทบาท แล้วกด "บันทึก"</div>
+    <div class="card muted">ผู้ใช้ ${users.length} คน · รออนุมัติ <b style="color:var(--r)">${pending}</b> คน<br>ติ๊กบทบาท แล้วกด "บันทึก"
+    ${ME.isMainAdmin ? '<br>🛡️ ตั้ง "แอดมินสำรอง" ได้ 1 คน ไว้ใช้กรณีมือถือแอดมินหลักหาย' : ''}</div>
     <input class="search" placeholder="🔍 ค้นหาชื่อ" oninput="filterCards(this.value)">
     ${users.map(u => `
     <div class="card item" data-q="${esc(((u.fullName || '') + ' ' + (u.displayName || '')).toLowerCase())}">
-      <h3>${esc(u.fullName || '(ยังไม่กรอกชื่อ)')} ${u.isAdmin ? '<span class="tag">แอดมิน (คุณ)</span>' : ''}<span class="st ${u.status}">${STATUS_TH[u.status] || 'รออนุมัติ'}</span></h3>
+      <h3>${esc(u.fullName || '(ยังไม่กรอกชื่อ)')}
+        ${u.isMainAdmin ? '<span class="tag">แอดมินหลัก</span>' : ''}${u.isBackupAdmin ? '<span class="tag">แอดมินสำรอง</span>' : ''}
+        <span class="st ${esc(u.status)}">${STATUS_TH[u.status] || 'รออนุมัติ'}</span></h3>
       <div class="muted">ชื่อไลน์: ${esc(u.displayName)}</div>
       <div class="checks" id="u_${esc(u.userId)}">
         ${['CM', 'CG', 'SUM'].map(r => `<label><input type="checkbox" value="${r}" ${u.roles.includes(r) ? 'checked' : ''}> ${ROLE_TH[r]}</label>`).join('')}
-        ${u.isAdmin ? '' : `<label><input type="checkbox" value="DISABLED" ${u.status === 'DISABLED' ? 'checked' : ''}> 🚫 ปิดใช้งาน</label>`}
+        ${u.isMainAdmin ? '' : `<label><input type="checkbox" value="DISABLED" ${u.status === 'DISABLED' ? 'checked' : ''}> 🚫 ปิดใช้งาน</label>`}
       </div>
-      <button class="btn blue" onclick="saveRoles('${esc(u.userId)}', this)">บันทึก</button>
+      <button class="btn blue sm" onclick="saveRoles('${esc(u.userId)}', this)">บันทึก</button>
+      ${ME.isMainAdmin && !u.isMainAdmin && u.fullName ? (u.isBackupAdmin
+        ? `<button class="btn sec sm" onclick="setBackup('')">ยกเลิกแอดมินสำรอง</button>`
+        : `<button class="btn sec sm" onclick="setBackup('${esc(u.userId)}')">🛡️ ตั้งเป็นแอดมินสำรอง</button>`) : ''}
     </div>`).join('')}`;
 }
 
@@ -477,6 +905,13 @@ async function saveRoles(userId, btn) {
     toast('บันทึกแล้ว');
   } catch (e) { toast('ไม่สำเร็จ: ' + e.message, 4000); }
 }
+
+async function setBackup(userId) {
+  if (userId && !confirm('ตั้งผู้ใช้นี้เป็นแอดมินสำรอง? (แทนคนเดิม ถ้ามี)')) return;
+  try { await api('users.setBackupAdmin', { userId }); toast('บันทึกแล้ว'); admin(); }
+  catch (e) { toast('ไม่สำเร็จ: ' + e.message, 4000); }
+}
+
 /* ===================== CM: จัดการ CG ===================== */
 async function cgadmin() {
   setTitle('จัดการ CG', true);
@@ -488,13 +923,13 @@ async function cgadmin() {
     <input class="search" placeholder="🔍 ค้นหาชื่อ" oninput="filterCards(this.value)">
     ${users.length ? users.sort((a, b) => (a.status === 'PENDING' ? -1 : 1) - (b.status === 'PENDING' ? -1 : 1)).map(u => `
     <div class="card item" data-q="${esc(((u.fullName || '') + ' ' + (u.displayName || '')).toLowerCase())}">
-      <h3>${esc(u.fullName)} <span class="st ${u.status}">${STATUS_TH[u.status] || 'รออนุมัติ'}</span></h3>
+      <h3>${esc(u.fullName)} <span class="st ${esc(u.status)}">${STATUS_TH[u.status] || 'รออนุมัติ'}</span></h3>
       <div class="muted">ชื่อไลน์: ${esc(u.displayName)}</div>
       <div class="checks" id="c_${esc(u.userId)}">
         <label><input type="checkbox" value="CG" ${u.roles.includes('CG') ? 'checked' : ''}> CG (ผู้ดูแล)</label>
         <label><input type="checkbox" value="DISABLED" ${u.status === 'DISABLED' ? 'checked' : ''}> 🚫 ปิดใช้งาน</label>
       </div>
-      <button class="btn blue" onclick="saveCG('${esc(u.userId)}', this)">บันทึก</button>
+      <button class="btn blue sm" onclick="saveCG('${esc(u.userId)}', this)">บันทึก</button>
     </div>`).join('') : '<div class="card muted">ยังไม่มีผู้ลงทะเบียน</div>'}`;
 }
 
